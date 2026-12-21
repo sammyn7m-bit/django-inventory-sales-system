@@ -62,7 +62,7 @@ class StockMovement(models.Model):
      (ADJUSTMENT, "Adjustment"),]
 
     product = models.ForeignKey(Product,
-              on_delete=models.CASCADE,
+              on_delete=models.PROTECT,
               related_name="movements")
 
     movement_date = models.DateTimeField(auto_now_add=True)
