@@ -52,7 +52,9 @@ class ProductListView(generic.ListView):
     model = Product
     template_name = 'inventory/products_list.html'
     context_object_name = 'products'
-    queryset = Product.objects.all().order_by('-bought_at')
+    # Display the newest products first.
+    queryset = Product.objects.all().order_by("-created_at")
+
 
 # To create/add a product
 class ProductCreateView(generic.CreateView):
