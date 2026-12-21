@@ -28,7 +28,7 @@ class ProductAdmin(admin.ModelAdmin):
         "low_stock_threshold",
         "is_active",
     )
-    list_filter = ("is_active", "supplier", "bought_at")
+    list_filter = ("is_active", "supplier", "created_at")
     search_fields = ("name", "sku", "description")
     list_editable = ("selling_price", "is_active")
     inlines = [StockMovementInline]
