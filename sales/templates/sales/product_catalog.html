@@ -5,17 +5,7 @@
 
 {% block content %}
 
-<div class="space-y-6">
-
-    <div>
-        <h1 class="text-3xl font-bold text-gray-900">
-            Shop Products
-        </h1>
-
-        <p class="mt-1 text-sm text-gray-500">
-            Browse our available products and choose what you need.
-        </p>
-    </div>
+<div class="space-y-4 sm:space-y-5">
 
     <!-- Search -->
     <form
@@ -23,52 +13,52 @@
         action="{% url 'product_catalog' %}"
         role="search"
         aria-label="Search products"
-        class="bg-white rounded-xl shadow-sm border border-gray-200 p-4"
+        class="w-full"
     >
-        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-            <label for="catalog-search" class="sr-only">
-                Search products by name or SKU
-            </label>
-            <div class="relative flex-1">
-                <input
-                    type="search"
-                    id="catalog-search"
-                    name="q"
-                    value="{{ search_query }}"
-                    enterkeyhint="search"
-                    placeholder="Search by product name or SKU..."
-                    class="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 pr-9 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        <label for="catalog-search" class="sr-only">
+            Search products by name or SKU
+        </label>
+        <div class="relative bg-white rounded-xl shadow-sm border border-gray-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition">
+            <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400"
+            >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </span>
+            <input
+                type="search"
+                id="catalog-search"
+                name="q"
+                value="{{ search_query }}"
+                enterkeyhint="search"
+                placeholder="Search products by name or SKU..."
+                class="w-full rounded-xl bg-transparent pl-10 pr-10 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
+            >
+            {% if search_query %}
+                <a
+                    href="{% url 'product_catalog' %}"
+                    aria-label="Clear search"
+                    title="Clear search"
+                    class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-gray-700 text-lg leading-none"
                 >
-                {% if search_query %}
-                    <a
-                        href="{% url 'product_catalog' %}"
-                        aria-label="Clear search"
-                        title="Clear search"
-                        class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-700"
-                    >
-                        &times;
-                    </a>
-                {% endif %}
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button
-                    type="submit"
-                    class="flex-1 sm:flex-none bg-blue-600 text-white text-sm font-medium px-5 py-2.5 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition"
-                >
-                    Search
-                </button>
-                {% if has_active_search %}
-                    <a
-                        href="{% url 'product_catalog' %}"
-                        class="text-sm font-medium text-gray-600 hover:text-gray-900 border border-gray-300 px-4 py-2.5 rounded-lg hover:bg-gray-50 transition whitespace-nowrap"
-                    >
-                        Reset
-                    </a>
-                {% endif %}
-            </div>
+                    &times;
+                </a>
+            {% endif %}
         </div>
     </form>
+
+    <div>
+        <h1 class="font-brand text-2xl sm:text-3xl font-bold text-gray-900">
+            Shop Products
+        </h1>
+
+        <p class="mt-1 text-sm text-gray-500">
+            Browse our available products and choose what you need.
+        </p>
+    </div>
 
     {% if products %}
 

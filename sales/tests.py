@@ -96,7 +96,12 @@ class ProductCatalogViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<title>Home | Stock&Sales Co.</title>", html=False)
         self.assertContains(response, "Shop Products")
+        self.assertContains(response, "Awesome Electronics")
+        self.assertContains(response, "Space Grotesk")
+        self.assertContains(response, "Plus Jakarta Sans")
         self.assertContains(response, 'enterkeyhint="search"')
+        self.assertContains(response, "<svg")
+        self.assertNotContains(response, 'type="submit"')
         self.assertNotContains(response, 'name="stock"')
         self.assertNotContains(response, 'name="supplier"')
         names = [p.name for p in response.context["products"]]
