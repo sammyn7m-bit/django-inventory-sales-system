@@ -1,12 +1,12 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import F, Q, Sum, Value
+from django.db.models import Q, Sum, Value
 from django.db.models.functions import Coalesce
 from django.http import QueryDict
 from django.shortcuts import get_object_or_404, redirect
 from django.views import generic
 
-from inventory.models import Product, Supplier
+from inventory.models import Product
 
 from .forms import CustomerForm
 from .models import Customer, Order, OrderItem
@@ -41,35 +41,11 @@ class ProductCatalogView(generic.ListView):
     context_object_name = "products"
     paginate_by = 12
 
-    STOCK_FILTERS = (
-        ("in_stock", "In Stock"),
-        ("low_stock", "Low Stock"),
-        ("out_of_stock", "Out of Stock"),
-    )
-    VALID_STOCK_VALUES = {value for value, _ in STOCK_FILTERS}
-
-    def _get_filter_params(self):
-        search_query = self.request.GET.get("q", "").strip()
-        stock_filter = self.request.GET.get("stock", "").strip()
-        if stock_filter not in self.VALID_STOCK_VALUES:
-            stock_filter = ""
-
-        supplier_raw = self.request.GET.get("supplier", "").strip()
-        supplier_filter = ""
-        supplier_id = None
-        if supplier_raw:
-            try:
-                parsed_id = int(supplier_raw)
-                if parsed_id > 0:
-                    supplier_id = parsed_id
-                    supplier_filter = str(parsed_id)
-            except (TypeError, ValueError):
-                supplier_id = None
-
-        return search_query, stock_filter, supplier_filter, supplier_id
+    def _get_search_query(self):
+        return self.request.GET.get("q", "").strip()
 
     def get_queryset(self):
-        search_query, stock_filter, _, supplier_id = self._get_filter_params()
+        search_query = self._get_search_query()
 
         queryset = (
             Product.objects.filter(is_active=True)
@@ -80,19 +56,6 @@ class ProductCatalogView(generic.ListView):
             queryset = queryset.filter(
                 Q(name__icontains=search_query) | Q(sku__icontains=search_query)
             )
-
-        if stock_filter == "in_stock":
-            queryset = queryset.filter(stock_quantity__gt=0)
-        elif stock_filter == "low_stock":
-            queryset = queryset.filter(
-                stock_quantity__gt=0,
-                stock_quantity__lte=F("low_stock_threshold"),
-            )
-        elif stock_filter == "out_of_stock":
-            queryset = queryset.filter(stock_quantity__lte=0)
-
-        if supplier_id is not None:
-            queryset = queryset.filter(supplier_id=supplier_id)
 
         return queryset.order_by("name", "pk")
 
@@ -109,18 +72,11 @@ class ProductCatalogView(generic.ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        search_query, stock_filter, supplier_filter, _ = self._get_filter_params()
+        search_query = self._get_search_query()
 
         active_params = QueryDict(mutable=True)
         if search_query:
             active_params["q"] = search_query
-        if stock_filter:
-            active_params["stock"] = stock_filter
-        if supplier_filter:
-            active_params["supplier"] = supplier_filter
-
-        no_search_params = active_params.copy()
-        no_search_params.pop("q", None)
 
         page_obj = context["page_obj"]
         paginator = context["paginator"]
@@ -128,15 +84,8 @@ class ProductCatalogView(generic.ListView):
         context.update(
             {
                 "search_query": search_query,
-                "stock_filter": stock_filter,
-                "stock_filter_choices": self.STOCK_FILTERS,
-                "supplier_filter": supplier_filter,
-                "suppliers": Supplier.objects.filter(products__is_active=True)
-                .distinct()
-                .order_by("name"),
-                "has_active_filters": bool(search_query or stock_filter or supplier_filter),
+                "has_active_search": bool(search_query),
                 "filter_query": active_params.urlencode(),
-                "clear_search_query": no_search_params.urlencode(),
                 "page_range": paginator.get_elided_page_range(
                     page_obj.number,
                     on_each_side=1,
