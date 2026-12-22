@@ -18,7 +18,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import TemplateView
+
+from .views import manifest, offline, service_worker
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -27,10 +28,9 @@ urlpatterns = [
     # sales endpoints
     path('', include('sales.urls')),
     # pwa endpoints
-    path(
-        'sw.js',
-        TemplateView.as_view(
-            template_name='sw.js',content_type='application/javascript' ),name='sw.js'),
+    path('manifest.json', manifest, name='manifest'),
+    path('sw.js', service_worker, name='sw.js'),
+    path('offline/', offline, name='offline'),
 ]
 urlpatterns += static(
     settings.MEDIA_URL,

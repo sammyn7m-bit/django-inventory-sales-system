@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,13 +6,12 @@
     <title>{% block title %}Business Workspace{% endblock %}</title>
    
     <script src="https://cdn.tailwindcss.com"></script>
-<!-- load static files -->
-{% load static %}
-<link rel="manifest" href="{% static 'manifest.json' %}">
-<meta name="theme-color" content="#1e293b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="{% static 'images/icons/icon-192x192.png' %}">
+    <link rel="manifest" href="{% url 'manifest' %}">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="{% static 'images/icons/icon-192x192.png' %}">
 
 
 </head>
@@ -77,8 +76,22 @@
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
-        .then((reg) => console.log('Service Worker registered:', reg.scope))
+      navigator.serviceWorker.register('{% url "sw.js" %}', {
+        scope: '/',
+        updateViaCache: 'none',
+      })
+        .then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'activated' && navigator.serviceWorker.controller) {
+                console.log('Service Worker updated:', reg.scope);
+              }
+            });
+          });
+          console.log('Service Worker registered:', reg.scope);
+        })
         .catch((err) => console.error('Service Worker failed:', err));
     });
   }
