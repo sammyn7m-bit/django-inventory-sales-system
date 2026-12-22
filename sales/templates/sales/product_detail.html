@@ -20,14 +20,14 @@
         <div class="grid grid-cols-1 md:grid-cols-2">
 
             <!-- Product Image -->
-            <div class="h-[500px] w-full bg-gray-100 overflow-hidden">
+            <div class="w-full bg-gray-100 flex items-center justify-center p-4 sm:p-6 min-h-[280px] sm:min-h-[360px] md:min-h-[420px]">
 
                 {% if product.image %}
 
                     <img
                         src="{{ product.image.url }}"
                         alt="{{ product.name }}"
-                        class="w-full h-full object-cover"
+                        class="max-w-full max-h-[380px] md:max-h-[460px] w-auto h-auto object-contain object-center"
                     >
 
                 {% elif product.image_path %}
@@ -35,12 +35,12 @@
                     <img
                         src="https://cdn.openinary.dev/b/bd1f316c-9038-4494-bf33-be7bc88795e6/t/{{ product.image_path }}"
                         alt="{{ product.name }}"
-                        class="w-full h-full object-cover"
+                        class="max-w-full max-h-[380px] md:max-h-[460px] w-auto h-auto object-contain object-center"
                     >
 
                 {% else %}
 
-                    <div class="w-full h-full flex items-center justify-center">
+                    <div class="flex items-center justify-center py-12">
                         <span class="text-8xl">📦</span>
                     </div>
 
